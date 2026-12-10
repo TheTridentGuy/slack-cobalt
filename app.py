@@ -30,18 +30,56 @@ def recursive_url_search(elements):
     return urls
 
 
+def mentions_ping_group(message):
+    """True if the message pings a user group (a "ping group", e.g. <!subteam^S123>)."""
+    if not message:
+        return False
+    if "<!subteam^" in (message.get("text") or ""):
+        return True
+    return has_usergroup_element(message.get("blocks"))
+
+
+def has_usergroup_element(elements):
+    if not elements:
+        return False
+    for element in elements:
+        if element.get("type") == "usergroup":
+            return True
+        if has_usergroup_element(element.get("elements")):
+            return True
+    return False
+
+
+def get_thread_root(message):
+    """Return the root message of the thread this message is in (the message itself if it isn't a reply)."""
+    thread_ts = message.get("thread_ts")
+    if not thread_ts or thread_ts == message.get("ts"):
+        return message
+    try:
+        replies = client.conversations_replies(channel=message["channel"], ts=thread_ts, limit=1)
+        return replies["messages"][0]
+    except (SlackApiError, KeyError, IndexError) as e:
+        print(e, thread_ts)
+        return None
+
+
+def in_ping_group_thread(message):
+    """True if the thread this message is in was started by a message that pings a user group."""
+    return mentions_ping_group(get_thread_root(message))
+
+
 @app.event("message")
 def raw_file_reply(message):
     blocks = message.get("blocks")
     if not blocks:
         return
-    urls = recursive_url_search(blocks)
+    urls = [url for url in recursive_url_search(blocks) if cobalt_client.supports_url(url)]
     print(urls)
+    if not urls or in_ping_group_thread(message):
+        return
     ts = message["ts"]
     for url in urls:
         save_path = None
-        if not cobalt_client.supports_url(url):
-            continue
         try:
             cobalt_response = cobalt_client.post(url)
             save_path = str(Path(OUTPUT_DIR) / Path(str(uuid.uuid4())))
