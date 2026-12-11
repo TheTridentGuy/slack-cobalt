@@ -2,5 +2,6 @@
 .venv/
 build/
 *.egg-info/
+__pycache__/
 output/
 .env
