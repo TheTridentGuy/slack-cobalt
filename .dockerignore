@@ -4,3 +4,5 @@
 manifest.json
 README.md
 Dockerfile
+build/
+*.egg-info/

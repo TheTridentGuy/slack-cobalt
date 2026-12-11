@@ -25,6 +25,6 @@ SLACK_APP_TOKEN=xapp-token
 * Clone the repo: `git clone https://github.com/TheTridentGuy/slack-cobalt`
 * Enter the cloned repo: `cd slack-cobalt`
 * Build the image: `docker build .`
-* Run the built image: `docker run --name slack-cobalt <built_image_hash> --env-file .env`
+* Run the built image: `docker run --name slack-cobalt --env-file .env thetridentguy/slack-cobalt:latest`
 
 The bot will automatically upload media from supported services in channels that it's added to.
