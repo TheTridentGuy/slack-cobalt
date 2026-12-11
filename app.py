@@ -1,13 +1,11 @@
 import os
 import shutil
-import time
 import uuid
 from pathlib import Path
 
 import dotenv
 from slack_bolt import App
 from slack_bolt.adapter.socket_mode import SocketModeHandler
-from slack_sdk.errors import SlackApiError
 
 from cobalt_api import CobaltAPIClient, CobaltAPIError, CobaltAPIClientException
 
@@ -18,13 +16,20 @@ cobalt_client = CobaltAPIClient(os.environ["COBALT_API_INSTANCE"], os.environ.ge
 OUTPUT_DIR = os.environ.get("OUTPUT_DIR", "output")
 
 
+class PingsUsergroup(Exception):
+    ...
+
+
 def recursive_url_search(elements):
     if elements is None:
         return []
     urls = []
     for element in elements:
-        if element.get("type") == "link":
+        element_type = element.get("type")
+        if element_type == "link":
             urls.append(element["url"])
+        elif element_type == "usergroup":
+            raise PingsUsergroup
         else:
             urls.extend(recursive_url_search(element.get("elements")))
     return urls
@@ -35,8 +40,10 @@ def raw_file_reply(message):
     blocks = message.get("blocks")
     if not blocks:
         return
-    urls = recursive_url_search(blocks)
-    print(urls)
+    try:
+        urls = recursive_url_search(blocks)
+    except PingsUsergroup:
+        return
     ts = message["ts"]
     for url in urls:
         save_path = None
@@ -63,7 +70,6 @@ def raw_file_reply(message):
         except (CobaltAPIError, CobaltAPIClientException) as e:
             if save_path:
                 os.remove(save_path)
-            print(e, url)
 
 
 def clean_output_dir():

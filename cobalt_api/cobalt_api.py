@@ -1,8 +1,6 @@
-from typing import BinaryIO, Any
-
-import requests
 import re
-
+import requests
+from typing import BinaryIO, Any
 
 _COBALT_HOST_REGEX = re.compile(
     r"(?:m\.)?bilibili\.com"
@@ -71,7 +69,7 @@ class CobaltAPIClient:
             "Content-Type": "application/json"}
         if self.api_key:
             headers.update({
-                               "Authorization": f"Api-Key {self.api_key}"})
+                "Authorization": f"Api-Key {self.api_key}"})
         response = requests.post(self.instance_url, json={
             "url": url}, headers=headers).json()
         status = response["status"]

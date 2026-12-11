@@ -18,13 +18,13 @@ SLACK_APP_TOKEN=xapp-token
 
 ### Run from prebuilt docker images (linux/arm64, linux/amd64):
 
-* Run the prebuilt images with: `docker run --name cobalt-slack thetridentguy/slack-media-bot:latest --env-file .env`
+* Run the prebuilt images with: `docker run --name slack-cobalt thetridentguy/slack-cobalt:latest --env-file .env`
 
 ### Build your own images:
 
-* Clone the repo: `git clone https://github.com/TheTridentGuy/cobalt-slack`
-* Enter the cloned repo: `cd cobalt-slack`
+* Clone the repo: `git clone https://github.com/TheTridentGuy/slack-cobalt`
+* Enter the cloned repo: `cd slack-cobalt`
 * Build the image: `docker build .`
-* Run the built image: `docker run --name cobalt-slack <built_image_hash> --env-file .env`
+* Run the built image: `docker run --name slack-cobalt <built_image_hash> --env-file .env`
 
 The bot will automatically upload media from supported services in channels that it's added to.
